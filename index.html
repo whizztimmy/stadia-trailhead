@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trailhead Support Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and patient: a gentle check-in for a broken map, one question at a time
+   IDEA a trail map read like an isochrone: every answer moves you one ring closer to a working map
+   PICTURE a live topographic trail with five stations, the route inked in orange as you answer
+   COLOUR white ground, ink #282b2b, Stadia orange for the route, topo teal, link blue #004e98
+   TYPE Inter 600 headings + Source Sans 3 text, the pairing stadiamaps.com uses
+   LAYOUT laptop: check-in card left, trail map right at equal height; phone: trail strip, then the card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111516);--ink:light-dark(#282b2b,#e8ecea);--mute:light-dark(#5d6464,#a2aba9);--line:light-dark(#e3e6e5,#2b3334);--panel:light-dark(#f6f8f7,#181e1f);--land:light-dark(#e6f2ee,#16292c);--face:light-dark(#dcf0ea,#24443f);--topo:light-dark(#2f8f83,#5bbfb1);--or:#ff6700;--orb:light-dark(#e45b00,#ff7a1f);--orink:light-dark(#ffffff,#1b0e04);--blue:light-dark(#004e98,#8bbcf0);--code:#1d2222;--codeink:#e6ebe9}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{border-bottom:1px solid var(--line);background:var(--bg)}
+.top .wrap{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px Inter,sans-serif;color:var(--ink);text-decoration:none}
+.brand small{font:400 14px "Source Sans 3",sans-serif;color:var(--mute)}
+.tabs{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+.tabs a{color:var(--mute);text-decoration:none;font-weight:600;padding:18px 0 16px;border-bottom:2px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--or)}
+.tabs a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 32px;padding:28px 0 20px}
+.head h1{font-size:clamp(28px,3.4vw,38px);line-height:1.08;max-width:18em}
+.head p{margin:8px 0 0;color:var(--mute);max-width:40em}
+.note{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--mute);max-width:30em}
+.work{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px;padding-bottom:40px}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;min-height:600px}
+.qhead{display:flex;gap:14px;align-items:center;padding:22px 22px 6px}
+.qhead h2{font-size:24px;line-height:1.15}
+.sub{margin:4px 0 0;color:var(--mute);font-size:16px}
+.body{padding:16px 22px;flex:1}
+.foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 22px;border-top:1px solid var(--line)}
+.foot .sp{flex:1}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--panel)}
+.btn.pri{background:var(--orb);border-color:var(--orb);color:var(--orink)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn:focus-visible,.opt:focus-visible,textarea:focus-visible,.hz button:focus-visible,.chk input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.ghost{border-color:transparent;background:none;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--topo);background:var(--panel)}
+.opt[aria-pressed=true]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.opt svg{flex:none;width:24px;height:24px;stroke:var(--topo);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.opt b{display:block;font-weight:600;line-height:1.25}
+.opt small{display:block;color:var(--mute);font-size:14px;margin-top:3px;line-height:1.35}
+label.lbl{display:block;font-weight:600;margin-bottom:6px}
+textarea{width:100%;min-height:150px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px;background:var(--bg)}
+.chips li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--topo)}
+.chips li.k::before{background:var(--or)}
+.priv{display:flex;gap:8px;align-items:flex-start;color:var(--mute);font-size:14px;margin:14px 0 0}
+.priv svg{flex:none;width:18px;height:18px;stroke:var(--topo);fill:none;stroke-width:1.8;margin-top:1px}
+.cause{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.cause>button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:13px 14px;background:none;border:0;cursor:pointer;min-height:48px}
+.cause>button:hover{background:var(--panel)}
+.rk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 13px Inter,sans-serif;background:var(--panel);border:1px solid var(--line)}
+.cause.top .rk{background:var(--or);border-color:var(--or);color:#fff}
+.cause h3{font-size:16px;line-height:1.3;font-weight:600;flex:1}
+.badge{flex:none;font-size:13px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--or) 14%,transparent);color:var(--ink)}
+.cv{padding:0 14px 14px 52px}
+.cv p{margin:0 0 8px}
+.cv ol{margin:0 0 10px;padding-left:20px}
+.cv li{margin-bottom:3px}
+.codebox{position:relative;margin:8px 0 10px}
+pre{overflow-x:auto;margin:0;padding:12px 14px;padding-right:70px;border-radius:8px;background:var(--code);color:var(--codeink);font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.cp{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;border-radius:6px;border:1px solid #3a4242;background:#283030;color:#e6ebe9;font-size:13px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px}
+.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:36px}
+.chk input{width:18px;height:18px;accent-color:var(--or)}
+.mapcol{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--land)}
+.fig{position:relative;flex:1;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--land);stroke-width:5px;stroke-linejoin:round}
+.cap{margin:0;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg);font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cap b{color:var(--ink);font-weight:600}
+.ali{flex:none}
+.ali .eyes{transform-origin:32px 40px;animation:blink 5.5s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.mail{min-height:260px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.hz{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:18px 0 10px;flex-wrap:wrap}
+.hz button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;font-weight:600;color:var(--mute);cursor:pointer;min-height:40px}
+.hz button[aria-selected=true]{color:var(--ink);border-color:var(--or)}
+.done{display:grid;gap:14px}
+.done .sum{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel)}
+.view[hidden]{display:none}
+.doc{padding:28px 0 48px}
+.doc h2{font-size:28px;line-height:1.1;margin-bottom:8px}
+.doc>p,.lede{color:var(--mute);max-width:46em;margin:0 0 20px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--panel);font-size:14px}
+tr:last-child td{border-bottom:0}
+td code,p code,li code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:8px}
+.cols h3{font-size:18px;margin-bottom:6px}
+.cols p{margin:0;color:var(--mute)}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.about p{margin:0 0 12px}
+.me{margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.me td:first-child{font-weight:600;width:30%}
+.reach{margin:16px 0 0}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{padding-block:18px}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}.mapcol{order:-1}.fig{min-height:210px;flex:none;height:210px}.card{min-height:0}.cols,.about{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.tabs{margin-left:0;gap:18px}.tabs a{padding:10px 0}.cv{padding-left:14px}.qhead h2{font-size:21px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 14px}.stack td::before{content:attr(data-l);display:block;font-weight:600;font-size:13px;color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){.ali .eyes{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#check-in"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#2f8f83" stroke-width="1.4"/><circle cx="13" cy="13" r="8" fill="none" stroke="#2f8f83" stroke-width="1.4"/><circle cx="13" cy="13" r="4" fill="#ff6700"/></svg>Trailhead <small>a support concept for Stadia Maps by Timothy Adetunji</small></a>
+  <nav class="tabs" aria-label="Sections"><a href="#check-in" data-v="check-in">Check-in</a><a href="#field-notes" data-v="field-notes">Docs field notes</a><a href="#about" data-v="about">About this pitch</a></nav>
+</div></header>
+
+<main>
+<section class="view" id="v-check-in"><div class="wrap">
+  <div class="head">
+    <div><h1>A calm check-in for a map that stopped working</h1>
+    <p>Three questions, then the likely fix, straight from the docs. Still stuck? Leave with a support email that has everything a human needs on the first read.</p></div>
+    <div class="note" id="exnote"></div>
+  </div>
+  <div class="work">
+    <div class="card" id="card" aria-live="polite"></div>
+    <div class="mapcol">
+      <div class="fig"><svg id="trail" role="img" aria-label="Trail map showing your progress through the check-in"></svg></div>
+      <p class="cap"><span>Read it like an isochrone: each ring is one step closer to a working map.</span><b id="here"></b></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="view" id="v-field-notes" hidden><div class="wrap doc">
+  <h2>Five docs fixes, found by reading as a customer and as an agent</h2>
+  <p>I read the docs the way a new customer and an AI agent would, starting from <code>llms.txt</code>, and followed the links. Each row was checked on 3 December 2026. Most are small. All of them turn into tickets.</p>
+  <div class="tw"><table class="stack">
+    <thead><tr><th>Where</th><th>What I found</th><th>Who it trips up</th><th>Suggested fix</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Where"><code>/authentication/index.md</code></td><td data-l="What I found"><span class="dot"></span>Links to <code>/guides/securing-your-integration/index.md</code>, which returns 403. So do <code>/attribution/index.md</code> and <code>/guides/gathering-debugging-information/index.md</code>. The HTML pages are fine.</td><td data-l="Who it trips up">Agents and LLM tools that follow the Markdown links <code>llms.txt</code> hands them.</td><td data-l="Suggested fix">Publish a Markdown twin for every page, or link the HTML URL where none exists. Add a link check to the docs build.</td></tr>
+      <tr><td data-l="Where"><code>docs.stadiamaps.com/llms.txt</code></td><td data-l="What I found"><span class="dot"></span>Lists 80+ pages, but not Required Attribution, Securing Your Integration or Gathering Debugging Information.</td><td data-l="Who it trips up">An agent writing map code can ship it without the required attribution, and can't tell a user how to capture a HAR file for support.</td><td data-l="Suggested fix">Add all three under General Info, next to Authentication.</td></tr>
+      <tr><td data-l="Where">Gathering Debugging Information</td><td data-l="What I found"><span class="dot"></span>Covers HAR export in Chrome-based and Firefox browsers only. No Safari steps, and nothing for mobile apps or server code.</td><td data-l="Who it trips up">Mac users on Safari, where the Develop menu is hidden by default. Native and backend customers.</td><td data-l="Suggested fix">Add Safari steps and a short section on capturing a failing request with <code>curl -v</code>. The check-in's hand-off step already does this.</td></tr>
+      <tr><td data-l="Where"><code>stadiamaps.com/raw/support.md</code></td><td data-l="What I found"><span class="dot"></span>Served as <code>text/markdown</code> with no charset, so a browser shows each arrow as <code>â†’</code>.</td><td data-l="Who it trips up">Anyone who opens the agent-facing support page in a browser, and tools that fall back to Latin-1.</td><td data-l="Suggested fix">Send <code>Content-Type: text/markdown; charset=utf-8</code>.</td></tr>
+      <tr><td data-l="Where">MCP Server quickstart</td><td data-l="What I found"><span class="dot"></span>Says you need the full path to node and to <code>build/index.js</code>, but not how to find node's path.</td><td data-l="Who it trips up">Developers trying the MCP server for the first time, often not JavaScript people.</td><td data-l="Suggested fix">Add <code>which node</code> (macOS, Linux) and <code>where node</code> (Windows), and a reminder to fully quit and reopen the client after editing its config.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="view" id="v-about" hidden><div class="wrap doc">
+  <h2>Why a check-in, and not a chatbot</h2>
+  <p class="lede">A work sample for the Customer Support Specialist role. It covers the three parts of the job: tickets, internal docs and public docs.</p>
+  <div class="about">
+    <div>
+      <p>Stadia's support page makes a promise most companies don't: every email is answered by people, and there are no AI chatbots. Trailhead is built to keep that promise, not to replace it.</p>
+      <p>It does two things. It helps a developer fix the common problems on their own, in the docs' own words with links back to them. When they can't, it hands them a first email that already has what the support page asks for: the APIs involved, the error, and a HAR file. A complete first email means the human reply can be the answer, not a request for more details.</p>
+      <p>It's also private by design. Nothing you paste leaves the page, and API keys are removed before anything is copied.</p>
+    </div>
+    <div>
+      <p>The companion is Ali, short for alidade: the surveyor's sighting tool that Stadia's Alidade map styles share a name with. The trail is drawn like an isochrone, the "how far can you get" map Stadia's routing API produces.</p>
+      <p>Every rule in the check-in comes from the public docs as they read on 3 December 2026: the authentication methods, the 401 and 403 meanings, the credit and localhost limits, and the MCP setup.</p>
+    </div>
+  </div>
+  <div class="cols" style="margin-top:28px">
+    <div><h3>Answering tickets</h3><p>Each diagnosis is written the way I'd write a first reply: what's happening, why, the steps, and the doc link.</p></div>
+    <div><h3>Internal docs</h3><p>The symptoms, clue patterns and causes form a triage playbook the team can read, argue with and extend.</p></div>
+    <div><h3>Public docs</h3><p>The field notes are five fixes ready to ship, each traced to the ticket it would prevent.</p></div>
+  </div>
+  <div class="me">
+    <h2>Who built it, and why I fit the role</h2>
+    <p class="lede">I'm Timothy Adetunji, a technical support specialist and QA tester. I've worked fully remote for over three years across consumer software, Web3 and fintech, from UTC+1. Here is the role's list, matched to where I've already done the work.</p>
+    <div class="tw"><table class="stack">
+      <thead><tr><th>The role asks for</th><th>Where I've done it</th></tr></thead>
+      <tbody>
+        <tr><td data-l="The role asks for">Answering support tickets clearly and accurately</td><td data-l="Where I've done it">Technical Support Specialist at YouVersion since January 2025: 50+ technical tickets a month in Front, from first contact to resolution. Before that, about 1,500 troubleshooting requests for Xiaomi's global community.</td></tr>
+        <tr><td data-l="The role asks for">Troubleshooting code-level issues</td><td data-l="Where I've done it">QA tester at uTest (2024 to 2025): reproduced defects by reading HTTP requests, network payloads and client logs in Chrome DevTools and Charles Proxy. Postman API Fundamentals Student Expert. Built a Node.js tool that reads DNS and email records and posts root-cause notes into Front.</td></tr>
+        <tr><td data-l="The role asks for">Internal documentation</td><td data-l="Where I've done it">Runbooks, and bug reports engineering can act on without follow-up: exact repro steps, environment, console errors and payloads. Escalated 20+ reproducible bugs at Xiaomi.</td></tr>
+        <tr><td data-l="The role asks for">Public documentation</td><td data-l="Where I've done it">Troubleshooting guides, how-tos and release notes as Xiaomi's regional community writer, plus knowledge-base updates that cut repeat tickets. I also write technical explainers on Substack, such as diagnosing SPF, DKIM and DMARC failures.</td></tr>
+        <tr><td data-l="The role asks for">Helping shape and grow a support team</td><td data-l="Where I've done it">Designed an escalation pipeline that spots new bugs, logs them to a shared sheet and alerts engineering in Slack. Built a triage console that won't let a ticket escalate without reproduction steps.</td></tr>
+        <tr><td data-l="The role asks for">Speaking up</td><td data-l="Where I've done it">The field notes tab. I hold my own work to the same bar: testing my triage console on realistic tickets showed that "blocked" matched a rule but "blocking" didn't, which sent the most urgent ticket to the bottom. Better found than shipped.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="reach">Email <a href="mailto:adetunjitimothy7@gmail.com">adetunjitimothy7@gmail.com</a> or find me at <a href="https://www.linkedin.com/in/timztech" target="_blank" rel="noopener">linkedin.com/in/timztech</a>.</p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Built by Timothy Adetunji (<a href="#about">who I am</a>) as a work sample for the Customer Support Specialist role. Not made by, affiliated with or endorsed by Stadia Maps. Doc details checked on 3 December 2026.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AUTH='https://docs.stadiamaps.com/authentication/',LIM='https://docs.stadiamaps.com/limits/',MCP='https://docs.stadiamaps.com/sdks/mcp-server/';
+const IC={
+ tiles:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M14 14l6 6M20 14l-6 6"/>',
+ '401':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+ '403':'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+ '429':'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+ deploy:'<path d="M7 19h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 10.5 4.3 4.3 0 0 0 7 19z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>',
+ agent:'<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13.5h.01M15 13.5h.01"/>',
+ web:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6 6.5h.01M8.5 6.5h.01"/>',
+ mobile:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+ server:'<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01"/>'
+};
+const SYM=[
+ {id:'tiles',t:'Blank, gray or warning tiles',s:'Tiles never load, or load with a Stamen warning'},
+ {id:'401',t:'401 Unauthorized',s:'Requests are rejected as unauthenticated'},
+ {id:'403',t:'403 Forbidden',s:'You are signed in, but an API still says no'},
+ {id:'429',t:'429 Too Many Requests',s:'It worked, then requests started bouncing'},
+ {id:'deploy',t:'Fine on localhost, broken in production',s:'Everything broke the day you deployed'},
+ {id:'agent',t:"My AI agent can't use Stadia Maps",s:'MCP server missing, or tool calls fail'}
+];
+const PLAT=[
+ {id:'web',t:'Website or web app',s:'Runs in a browser'},
+ {id:'mobile',t:'Mobile app',s:'iOS, Android, Flutter, React Native'},
+ {id:'server',t:'Server, script or desktop app',s:'Backends, notebooks, QGIS, intranet sites'},
+ {id:'agent',t:'AI agent or MCP client',s:'Claude Desktop, Warp or your own agent'}
+];
+const C={
+ domain:{t:"Your live domain isn't added to your property",why:"Localhost needs no authentication, so a map can look perfect in development and fail the moment it ships. In production, browsers are authenticated by the domain the page is served from, and that domain has to be registered first.",steps:['Sign in to the client dashboard and open Manage Properties.','Pick the property for this site from the dropdown at the top.','Under Authentication Configuration, add the exact domain your users visit.'],doc:['Domain-based authentication',AUTH+'#domain-based-authentication']},
+ hosted:{t:"Requests come from your host's subdomain, not your custom domain",why:"On Vercel, Netlify, GitHub Pages and similar hosts, the Origin and Referer headers often show the host's own subdomain. If only your custom domain is registered, those requests are refused.",steps:["Open your browser's dev tools, go to the Network tab and reload.",'Click a request to tiles.stadiamaps.com and read its Origin and Referer headers.','Register the domain you actually see there.'],code:'Origin: https://your-app.vercel.app\nReferer: https://your-app.vercel.app/',doc:['Domain authentication troubleshooting',AUTH+'#domain-based-authentication']},
+ referrer:{t:'Your site tells the browser not to send a Referer',why:'Domain authentication reads the Origin and Referer headers. A Referrer-Policy of no-referrer strips them, so Stadia Maps cannot tell who is asking. Azure Static Web Apps sets this by default.',steps:['Check the Referrer-Policy response header on your page.','Relax it to strict-origin-when-cross-origin on HTTPS, or origin-when-cross-origin on plain HTTP. Privacy is preserved: only your origin is sent.'],code:'<meta name="referrer" content="strict-origin-when-cross-origin">\n\n# or as a response header\nReferrer-Policy: strict-origin-when-cross-origin',doc:['Domain authentication troubleshooting',AUTH+'#domain-based-authentication']},
+ subdomain:{t:'The subdomain is missing from your domain settings',why:'A site at a.b.example.com needs the subdomain set to a and the domain set to b.example.com, or all subdomains allowed. It is an easy one to miss.',steps:['Open Manage Properties, Authentication Configuration.','Check the subdomain and domain fields against the address bar of the broken page.'],doc:['Domain-based authentication',AUTH+'#domain-based-authentication']},
+ apikey:{t:'Apps outside a browser need an API key',why:'Domain authentication only works in browsers, because it relies on headers the browser sets itself. Mobile apps, servers, desktop apps and intranet sites authenticate with an API key instead.',steps:['Generate a key under Manage Properties, Authentication Configuration.','Send it as an api_key query parameter or an Authorization header.',"Using one of Stadia's vector styles? Add the key to the stylesheet URL and every data source inside it is rewritten to use it."],code:'https://api.stadiamaps.com/tz/lookup/v1?lat=59.43696&lng=24.75357&api_key=YOUR-API-KEY\n\nAuthorization: Stadia-Auth YOUR-API-KEY\n\nhttps://tiles.stadiamaps.com/styles/alidade_smooth.json?api_key=YOUR-API-KEY',doc:['API keys',AUTH+'#api-keys']},
+ prefix:{t:'The Authorization header uses the wrong prefix',why:'Stadia Maps expects Stadia-Auth, not Bearer. With Bearer, the key is ignored and the request arrives unauthenticated.',steps:['Swap the prefix and keep the same key.'],code:'- Authorization: Bearer YOUR-API-KEY\n+ Authorization: Stadia-Auth YOUR-API-KEY',doc:['Using your API key',AUTH+'#using-your-api-key']},
+ plan:{t:"Your plan doesn't include this API",why:"A 403 Forbidden means authentication worked, but this API isn't part of the account's plan. Every API page in the docs shows which plans include it.",steps:["Open the API's page in the docs and check its plan grid: Free, Starter, Standard, Professional.",'Compare it with your plan on the dashboard.','If it is missing, upgrade, or email support to talk it through.'],doc:['Which APIs can I access?',LIM+'#which-apis-can-i-access']},
+ credits:{t:"This month's credits are used up",why:'When an account uses all its credits for the billing period, every API answers 429 until the next cycle or an upgrade. That is on purpose: it protects you from a surprise bill.',steps:['Check usage on the dashboard overview.','To keep serving now, enable additional pay-as-you-go usage under Change plan, or upgrade.','Add usage alerts under Subscription details. The default email goes out at 80%.'],doc:['What happens when I run out of credits?',LIM+'#what-happens-when-i-run-out-of-credits']},
+ local429:{t:'Keyless localhost has a strict rate limit',why:'Development on localhost without a key is rate limited to prevent abuse. Regular 429s mean it is time for a free account and an API key.',steps:['Sign up free (no card needed) and create an API key.','Keep the key in an env file listed in .gitignore so it never gets committed.'],doc:['Local development',AUTH+'#local-development']},
+ mcpkey:{t:"The MCP server can't find your API key",why:'The server reads your key from the API_KEY environment variable. If the client config does not pass it under env, every tool call fails.',steps:['Add an env block with API_KEY to the server entry in your client config.','Fully quit and reopen the client.'],code:'{\n  "mcpServers": {\n    "stadiamaps": {\n      "command": "/full/path/to/node",\n      "args": ["/full/path/to/stadiamaps-mcp-server-ts/build/index.js"],\n      "env": { "API_KEY": "YOUR-API-KEY" }\n    }\n  }\n}',doc:['MCP Server quickstart',MCP]},
+ mcppath:{t:"The client can't start the server",why:'Claude Desktop and Warp need full paths to node and to build/index.js. A relative path, or a build that never ran, shows up as ENOENT or as a server that never appears.',steps:['Run the build in the repo so build/index.js exists.',"Find node's full path.",'Put both full paths in the config, then fully quit and reopen the client.'],code:'# in the stadiamaps-mcp-server-ts folder\nbun run build\n\n# full path to node\nwhich node      # macOS, Linux\nwhere node      # Windows',doc:['MCP Server quickstart',MCP]}
+};
+const BASE={tiles:{domain:3,hosted:2,referrer:2,apikey:1,credits:1},'401':{domain:3,referrer:2,hosted:2,subdomain:1,apikey:2,prefix:1},'403':{plan:5},'429':{credits:3,local429:3},deploy:{domain:4,hosted:3,referrer:2,subdomain:2},agent:{mcpkey:3,mcppath:3,plan:1,credits:1}};
+const NOBROWSER={domain:-9,hosted:-9,referrer:-9,subdomain:-9,apikey:4,mcpkey:-9,mcppath:-9,local429:-2};
+const PMOD={web:{apikey:-3,mcpkey:-9,mcppath:-9,prefix:-1},mobile:NOBROWSER,server:NOBROWSER,agent:{domain:-9,hosted:-9,referrer:-9,subdomain:-9,local429:-9,mcpkey:3,mcppath:3}};
+const CLUES=[
+ {re:/\b401\b|unauthori[sz]ed/i,l:()=>'401 Unauthorized',b:{domain:2,referrer:1,hosted:1}},
+ {re:/\b403\b|forbidden/i,l:()=>'403 Forbidden',b:{plan:4}},
+ {re:/\b429\b|too many requests|rate.?limit/i,l:()=>'429 rate limited',b:{credits:2,local429:2}},
+ {re:/no-referrer/i,l:()=>'Referrer-Policy: no-referrer',b:{referrer:6}},
+ {re:/[a-z0-9-]+\.(vercel\.app|netlify\.app|github\.io|pages\.dev|azurestaticapps\.net|web\.app|onrender\.com)/i,l:m=>'Hosting subdomain: '+m[0],b:{hosted:6,domain:1}},
+ {re:/authorization:\s*bearer/i,l:()=>'Bearer prefix, not Stadia-Auth',b:{prefix:8}},
+ {re:/localhost|127\.0\.0\.1/i,l:()=>'Running on localhost',b:{local429:3,credits:-1,domain:-2}},
+ {re:/ENOENT|spawn|\bmcp\b|build\/index\.js/i,l:()=>'MCP start-up error',b:{mcppath:5}},
+ {re:/\bAPI_KEY\b/,l:()=>'API_KEY variable',b:{mcpkey:3}},
+ {re:/stamen/i,l:()=>'Stamen warning tile',b:{domain:2,referrer:1}},
+ {re:/api_key=(?!YOUR)[\w-]{8,}|stadia-auth\s+(?!YOUR)[\w-]{8,}|bearer\s+(?!YOUR)[\w.-]{8,}/i,l:()=>'API key found: it will be hidden',b:{},k:1}
+];
+const EX='GET https://tiles.stadiamaps.com/styles/alidade_smooth.json 401 (Unauthorized)\nOrigin: https://trailhead-demo.vercel.app\nReferer: https://trailhead-demo.vercel.app/';
+const fresh=()=>({step:1,sym:null,plat:null,paste:'',tried:[],out:null,open:0,har:'chrome',ex:false});
+const example=()=>({step:4,sym:'deploy',plat:'web',paste:EX,tried:[],out:null,open:0,har:'chrome',ex:true});
+const KEY='trailhead-v1';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(window.claude?.hot?.data?.step)S=window.claude.hot.data;
+if(!S||!S.step)S=example();
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const clues=t=>CLUES.map(c=>{const m=t.match(c.re);return m?{l:c.l(m),b:c.b,k:c.k}:null}).filter(Boolean);
+const redact=t=>t.replace(/(api_key=)(?!YOUR)[\w-]+/gi,'$1[removed]').replace(/(stadia-auth\s+)(?!YOUR)[\w-]+/gi,'$1[removed]').replace(/(bearer\s+)[\w.-]+/gi,'$1[removed]').replace(/("?API_KEY"?\s*[:=]\s*"?)(?!YOUR)[^"\s,}]+/g,'$1[removed]');
+function rank(){
+  const sc={};for(const k in C)sc[k]=0;
+  const add=o=>{for(const k in o||{})sc[k]+=o[k]};
+  add(BASE[S.sym]);add(PMOD[S.plat]);clues(S.paste).forEach(c=>add(c.b));
+  const r=Object.keys(sc).filter(k=>sc[k]>0).sort((a,b)=>sc[b]-sc[a]).slice(0,3);
+  return r.length?r:[S.plat==='web'?'domain':S.plat==='agent'?'mcpkey':'apikey'];
+}
+const symOf=()=>SYM.find(x=>x.id===S.sym)||SYM[0],platOf=()=>PLAT.find(x=>x.id===S.plat)||PLAT[0];
+function ali(m){
+  const eyes=m==='happy'?'<path d="M23 41q3-4 6 0M35 41q3-4 6 0" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"/>':`<g class="eyes"><ellipse cx="${m==='think'?27:26}" cy="${m==='think'?39:40}" rx="2.3" ry="2.7" fill="var(--ink)"/><ellipse cx="${m==='think'?39:38}" cy="${m==='think'?39:40}" rx="2.3" ry="2.7" fill="var(--ink)"/></g>`;
+  const mouth={calm:'M28 47q4 3 8 0',think:'M30 48h6',happy:'M26 46q6 7 12 0',bright:'M27 46q5 5 10 0'}[m];
+  return `<svg class="ali" width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="61" rx="15" ry="2.6" fill="var(--line)"/><rect x="15" y="5" width="7" height="15" rx="2.5" fill="var(--topo)"/><rect x="42" y="5" width="7" height="15" rx="2.5" fill="var(--topo)"/><rect x="17.5" y="8" width="2" height="7" rx="1" fill="var(--face)"/><rect x="44.5" y="8" width="2" height="7" rx="1" fill="var(--face)"/><rect x="9" y="17" width="46" height="6" rx="3" fill="var(--topo)"/><circle cx="32" cy="40" r="19" fill="var(--topo)"/><circle cx="32" cy="42" r="14.5" fill="var(--face)"/>${eyes}<circle cx="22.5" cy="46" r="2.4" fill="#ff6700" opacity=".35"/><circle cx="41.5" cy="46" r="2.4" fill="#ff6700" opacity=".35"/><path d="${mouth}" stroke="var(--ink)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+}
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const head=(m,q,s)=>`<div class="qhead">${ali(m)}<div><h2>${q}</h2><p class="sub">${s}</p></div></div>`;
+const codebox=c=>`<div class="codebox"><pre><code>${esc(c)}</code></pre><button class="cp" data-copy="${esc(c)}">Copy</button></div>`;
+function mailText(){
+  const ids=rank(),s=symOf(),p=platOf(),txt=S.paste.trim();
+  const tried=ids.map(id=>`- ${C[id].t}: ${S.tried.includes(id)?'tried, no change':'not tried yet'}`).join('\n');
+  return `Subject: ${s.t} (${p.t})\n\nHi Stadia Maps support,\n\nWhat's happening: ${s.t}.\nWhere it runs: ${p.t}\nAccount email: (add it if you're writing from a different address)\nAPIs involved: (for example vector tiles, geocoding, routing)\n\nWhat I've already checked:\n${tried}\n\nError output, with API keys removed:\n${txt?redact(txt):'(none captured)'}\n\n${S.plat==='web'?"I've attached a HAR file recorded on the page where it fails.":S.plat==='agent'?"I've included the MCP client's log output above.":"I've included the full request and response above."}\n\nThanks!`;
+}
+const HAR={
+ chrome:['Open dev tools: F12, or Ctrl+Shift+I (Cmd+Option+I on a Mac).','Go to the Network tab, reload, and repeat the thing that fails.','Click the Export HAR button (the down arrow) in the Network toolbar.'],
+ firefox:['Open dev tools: F12, or Ctrl+Shift+I (Cmd+Option+I on a Mac).','Go to the Network tab, reload, and repeat the thing that fails.','Click the gear icon in the Network toolbar and choose Save All As HAR.'],
+ safari:['Safari hides its developer tools by default. Open Settings, Advanced, and turn on "Show features for web developers" ("Show Develop menu" on older versions).','Choose Develop, Show Web Inspector, then the Network tab. Reload and repeat the failure.','Click Export in the Network toolbar to save the HAR file.'],
+ cli:['Run the failing request with curl -v and copy everything it prints.','Remove your API key before sending: the email above does this for pasted text only.']
+};
+function render(){
+  const c=$('#card');let h='',f='';
+  if(S.step===1){
+    h=head('calm',"How's your map doing today?",'Pick the one closest to what you see. We will sort out the details together.')+`<div class="body"><div class="opts">${SYM.map(o=>`<button class="opt" data-sym="${o.id}" aria-pressed="${S.sym===o.id}">${icon(o.id)}<span><b>${o.t}</b><small>${o.s}</small></span></button>`).join('')}</div></div>`;
+    f=`<span class="sp"></span><span class="sub">Step 1 of 4</span>`;
+  }else if(S.step===2){
+    h=head('think','Where does it run?','Authentication works differently in a browser than everywhere else, so this changes the answer.')+`<div class="body"><div class="opts">${PLAT.map(o=>`<button class="opt" data-plat="${o.id}" aria-pressed="${S.plat===o.id}">${icon(o.id==='agent'?'agent':o.id)}<span><b>${o.t}</b><small>${o.s}</small></span></button>`).join('')}</div></div>`;
+    f=`<button class="btn ghost" data-act="back">Back</button><span class="sp"></span><span class="sub">Step 2 of 4</span>`;
+  }else if(S.step===3){
+    h=head('think','Got an error to show me?','Optional, but it sharpens the answer. A console message, a failing URL or a few request headers all help.')+`<div class="body"><label class="lbl" for="paste">Error, URL or headers</label><textarea id="paste" spellcheck="false" placeholder="GET https://tiles.stadiamaps.com/... 401 (Unauthorized)">${esc(S.paste)}</textarea><ul class="chips" id="clues"></ul><p class="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Nothing you paste leaves this page. API keys are removed before anything is copied.</p></div>`;
+    f=`<button class="btn ghost" data-act="back">Back</button><span class="sp"></span><button class="btn pri" data-act="diag">Show likely fixes</button>`;
+  }else if(S.step===4){
+    const ids=rank();
+    h=head('bright',"Here's what I'd check first",`For "${esc(symOf().t.toLowerCase())}" on a ${esc(platOf().t.toLowerCase())}. Most likely first. Tick what you've tried.`)+`<div class="body">${ids.map((id,i)=>{const x=C[id],open=S.open===i;return `<article class="cause${i===0?' top':''}"><button data-open="${i}" aria-expanded="${open}"><span class="rk">${i+1}</span><h3>${x.t}</h3>${i===0?'<span class="badge">Most likely</span>':''}</button>${open?`<div class="cv"><p>${x.why}</p><ol>${x.steps.map(s=>`<li>${s}</li>`).join('')}</ol>${x.code?codebox(x.code):''}<div class="row"><a href="${x.doc[1]}" target="_blank" rel="noopener">Docs: ${x.doc[0]}</a><label class="chk"><input type="checkbox" id="tried-${id}" data-tried="${id}" ${S.tried.includes(id)?'checked':''}>I tried this</label></div></div>`:''}</article>`}).join('')}</div>`;
+    f=`<button class="btn ghost" data-act="back">Back</button><span class="sp"></span><button class="btn" data-act="help">Still broken</button><button class="btn pri" data-act="fixed">That fixed it</button>`;
+  }else if(S.out==='fixed'){
+    const ids=rank(),win=ids.find(i=>S.tried.includes(i))||ids[0];
+    h=head('happy','Back on the map','Nice work. Here is what fixed it, in case it ever comes back.')+`<div class="body done"><div class="sum"><b>${C[win].t}</b><p class="sub">${C[win].why}</p><a href="${C[win].doc[1]}" target="_blank" rel="noopener">Docs: ${C[win].doc[0]}</a></div><p class="sub">If a doc made this harder than it should have been, that is worth a short email too. It is how the docs get better.</p></div>`;
+    f=`<button class="btn ghost" data-act="back">Back</button><span class="sp"></span><button class="btn pri" data-act="reset">Start another check-in</button>`;
+  }else{
+    const hk=S.plat==='web'?S.har:'cli';
+    h=head('calm',"Let's get a person on it","Stadia's support inbox is answered by the engineers who build the platform. This email gives them what they would ask for first.")+`<div class="body"><label class="lbl" for="mail">Your email, ready to edit</label><textarea id="mail" class="mail" spellcheck="false">${esc(mailText())}</textarea><p class="sub">Send it to <b>support@stadiamaps.com</b>. Keep account details out of public channels like Discord.</p>${S.plat==='web'?`<div class="hz" role="tablist">${[['chrome','Chrome or Edge'],['firefox','Firefox'],['safari','Safari']].map(([k,l])=>`<button role="tab" data-har="${k}" aria-selected="${S.har===k}">${l}</button>`).join('')}</div>`:'<h3 style="font-size:16px;margin:18px 0 6px">Capture the failing request</h3>'}<ol>${HAR[hk].map(s=>`<li>${s}</li>`).join('')}</ol></div>`;
+    f=`<button class="btn ghost" data-act="back">Back</button><span class="sp"></span><a class="btn" id="mailto" href="#">Open in mail app</a><button class="btn pri" data-act="copymail">Copy email</button>`;
+  }
+  c.innerHTML=h+`<div class="foot">${f}</div>`;
+  if(S.step===3){const ta=$('#paste'),up=()=>{S.paste=ta.value;$('#clues').innerHTML=clues(S.paste).map(x=>`<li class="${x.k?'k':''}">${esc(x.l)}</li>`).join('');save()};ta.addEventListener('input',up);up()}
+  if(S.step===5&&S.out==='help'){const m=$('#mail'),a=$('#mailto'),up=()=>{const v=m.value,i=v.indexOf('\n\n'),sub=v.startsWith('Subject: ')?v.slice(9,i):'Support request',body=v.startsWith('Subject: ')?v.slice(i+2):v;a.href='mailto:support@stadiamaps.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)};m.addEventListener('input',up);up()}
+  $('#exnote').innerHTML=S.ex?`<span>Showing an example: a site that broke after deploying to Vercel.</span><button class="btn" data-act="reset">Start fresh</button>`:`<span>Your answers stay in this browser.</span><button class="btn" data-act="reset">Start over</button>`;
+  save();draw();
+}
+function copy(text,btn){
+  const ok=()=>{const t=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=t,1400)};
+  try{navigator.clipboard.writeText(text).then(ok,()=>{btn.textContent='Select and copy'})}catch(e){btn.textContent='Select and copy'}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a');if(!t)return;
+  if(t.dataset.sym){S.sym=t.dataset.sym;if(S.sym==='agent')S.plat='agent';S.ex=false;S.step=2;S.open=0;S.tried=[];render();return}
+  if(t.dataset.plat){S.plat=t.dataset.plat;S.step=3;render();$('#paste')?.focus();return}
+  if(t.dataset.open){S.open=S.open===+t.dataset.open?-1:+t.dataset.open;render();return}
+  if(t.dataset.har){S.har=t.dataset.har;render();return}
+  if(t.dataset.copy!==undefined){copy(t.dataset.copy,t);return}
+  const a=t.dataset.act;if(!a)return;
+  if(a==='back'){S.step=Math.max(1,S.step-1);if(S.step<5)S.out=null;S.ex=false}
+  if(a==='diag'){S.step=4;S.open=0}
+  if(a==='fixed'){S.step=5;S.out='fixed'}
+  if(a==='help'){S.step=5;S.out='help'}
+  if(a==='reset'){S=fresh()}
+  if(a==='copymail'){copy($('#mail').value,t);return}
+  render();
+});
+document.addEventListener('change',e=>{const id=e.target.dataset?.tried;if(!id)return;S.tried=e.target.checked?[...new Set([...S.tried,id])]:S.tried.filter(x=>x!==id);save()});
+const svg=$('#trail');let prev=null;
+function seg(p,i){const p0=p[Math.max(i-1,0)],p1=p[i],p2=p[i+1],p3=p[Math.min(i+2,p.length-1)];return `C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}
+function blob(cx,cy,r,sd){const n=44,p=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=1+.13*Math.sin(3*a+sd)+.07*Math.sin(5*a+sd*1.7)+.04*Math.sin(9*a+sd*.3);p.push([cx+Math.cos(a)*r*k,cy+Math.sin(a)*r*k])}let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;for(let i=0;i<n;i++){const q=[p[(i-1+n)%n],p[i],p[(i+1)%n],p[(i+2)%n]];d+=`C${(q[1][0]+(q[2][0]-q[0][0])/6).toFixed(1)},${(q[1][1]+(q[2][1]-q[0][1])/6).toFixed(1)} ${(q[2][0]-(q[3][0]-q[1][0])/6).toFixed(1)},${(q[2][1]-(q[3][1]-q[1][1])/6).toFixed(1)} ${q[2][0].toFixed(1)},${q[2][1].toFixed(1)}`}return d+'Z'}
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const nar=W<520,cur=S.step-1;
+  const F=nar?[[.08,.66],[.3,.36],[.5,.62],[.7,.34],[.92,.56]]:[[.13,.84],[.3,.6],[.52,.72],[.68,.42],[.84,.17]];
+  const P=F.map(([x,y])=>[x*W,y*H]);
+  const L=['Check in','Where it runs','Clues','Likely fix',S.out==='help'?'Hand-off':'Back on the map'];
+  const R=Math.hypot(W,H)*.5;let g='';
+  [[.2,.28,.36,1],[.8,.74,.4,2.4],[.97,.05,.22,4.1],[.42,1.02,.26,5.3]].forEach(([x,y,r,sd])=>{for(let k=6;k>=1;k--)g+=`<path d="${blob(x*W,y*H,R*r*k/6,sd+k*.25)}" fill="var(--topo)" fill-opacity=".05" stroke="var(--topo)" stroke-opacity="${k===3?.55:.3}" stroke-width="${k===3?1.6:1}"/>`});
+  const c=P[cur];[3,2,1].forEach(k=>{g+=`<path d="${blob(c[0],c[1],(nar?14:24)*k,cur+k)}" fill="#ff6700" fill-opacity="${.05+.03*(3-k)}"/>`});
+  let full=`M${P[0]}`,done=`M${P[0]}`;for(let i=0;i<P.length-1;i++){const s=seg(P,i);full+=s;if(i<cur)done+=s}
+  g+=`<path d="${full}" fill="none" stroke="var(--mute)" stroke-opacity=".55" stroke-width="2.2" stroke-dasharray="1 7" stroke-linecap="round"/>`;
+  g+=`<path id="done" d="${done}" fill="none" stroke="#ff6700" stroke-width="4.5" stroke-linecap="round"/>`;
+  P.forEach((p,i)=>{
+    const st=i<cur?'d':i===cur?'c':'n';
+    g+=st==='c'?`<circle cx="${p[0]}" cy="${p[1]}" r="12" fill="#ff6700"/><circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#fff"/>`:st==='d'?`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#ff6700"/><path d="M${p[0]-3.5},${p[1]}l2.4,2.4l4.6-4.8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="var(--bg)" stroke="var(--mute)" stroke-width="2"/>`;
+    if(nar&&st!=='c')return;
+    const below=nar?p[1]<H*.5:i%2===0,anc=i===0?'start':i===P.length-1?'end':'middle',dx=i===0?-12:i===P.length-1?12:0;
+    let x=p[0]+dx;if(anc==='middle')x=Math.min(Math.max(x,60),W-60);
+    g+=`<text x="${x}" y="${p[1]+(below?32:-20)}" text-anchor="${anc}" font-family="Inter,sans-serif" font-size="14" font-weight="${st==='c'?700:500}" fill="${st==='n'?'var(--mute)':'var(--ink)'}">${L[i]}</text>`;
+  });
+  svg.innerHTML=g;
+  $('#here').textContent=`Station ${cur+1} of 5: ${L[cur]}`;
+  const dp=svg.querySelector('#done');
+  if(dp&&prev!==null&&cur>prev&&!reduce){const len=dp.getTotalLength();dp.style.strokeDasharray=len;dp.style.strokeDashoffset=len-prevLen;dp.getBoundingClientRect();dp.style.transition='stroke-dashoffset .8s ease';dp.style.strokeDashoffset=0}
+  prevLen=dp?dp.getTotalLength():0;prev=cur;
+}
+let prevLen=0;
+const ro=new ResizeObserver(()=>{const p=prev;prev=null;draw();prev=p});ro.observe(svg);
+function route(){
+  const v=['check-in','field-notes','about'].includes(location.hash.slice(1))?location.hash.slice(1):'check-in';
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+addEventListener('hashchange',route);route();render();
+}
+</script>
+</body>
+</html>
